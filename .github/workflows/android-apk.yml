@@ -1,0 +1,32 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "Online server address (leave empty for Pass and Play only)"
+        required: false
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm ci
+        working-directory: server
+      - run: npm test && npm run typecheck
+        working-directory: server
+      - run: npm ci && npx tsc --noEmit
+        working-directory: mobile
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: mobile
+      - run: ./gradlew assembleRelease
+        working-directory: mobile/android
+        env:
+          EXPO_PUBLIC_SERVER_URL: ${{ inputs.server_url }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modern-raja-rani-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
