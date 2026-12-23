@@ -1,0 +1,12 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: rr, POSTGRES_PASSWORD: rr, POSTGRES_DB: rr }
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck: { test: [CMD, pg_isready, -U, rr], interval: 3s, retries: 20 }
+  server:
+    build: .
+    ports: ["4000:4000"]
+    environment: { DATABASE_URL: "postgres://rr:rr@db:5432/rr" }
+    depends_on: { db: { condition: service_healthy } }
+volumes: { data: {} }

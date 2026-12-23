@@ -1,0 +1,10 @@
+# Free setup: the server runs on Render's free plan; the database is a free Neon project (neon.com).
+services:
+  - type: web
+    name: raja-rani
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Render asks for this: paste the Neon connection string
